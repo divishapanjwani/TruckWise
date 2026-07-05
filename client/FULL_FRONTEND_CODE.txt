@@ -1,0 +1,1753 @@
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import api from '../../api';
+import loginBg from '../../assets/login_bg.png';
+
+export default function Login() {
+    const navigate = useNavigate();
+    const [form, setForm] = useState({ email: '', password_hash: '' });
+    const [loading, setLoading] = useState(false);
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const { data } = await api.post('/auth/login', form);
+            localStorage.setItem('token', data.access_token);
+            localStorage.setItem('role', data.role);
+            
+            if (data.role === 'customer') {
+                navigate('/home');
+            } else {
+                navigate('/dashboard');
+            }
+        } catch (error) {
+            alert('Login failed. Please check credentials.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div style={{ 
+            minHeight: '100vh', 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.6)), url(${loginBg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+        }}>
+            <div className="booking-widget" style={{ width: '400px', backgroundColor: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+                <h2 style={{ fontSize: '32px', marginBottom: '24px', textAlign: 'center' }}>Welcome Back</h2>
+                <form onSubmit={handleLogin}>
+                    <div className="form-group">
+                        <label>Email</label>
+                        <input type="email" required onChange={e => setForm({...form, email: e.target.value})} />
+                    </div>
+                    <div className="form-group">
+                        <label>Password</label>
+                        <input type="password" required onChange={e => setForm({...form, password_hash: e.target.value})} />
+                    </div>
+                    <button className="btn-primary btn-block" disabled={loading} type="submit">
+                        {loading ? 'Logging in...' : 'Login'}
+                    </button>
+                    <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                        <a href="#" style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Forgot password?</a>
+                    </div>
+                    <div style={{ marginTop: '24px', textAlign: 'center' }}>
+                         Don't have an account? <Link to="/" style={{ color: 'var(--primary)', fontWeight: 600 }}>Register</Link>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../../api';
+import loginBg from '../../assets/login_bg.png';
+
+export default function RegisterCustomer() {
+    const navigate = useNavigate();
+
+    const [form, setForm] = useState({
+        role: 'customer',
+        name: '',
+        email: '',
+        phone: '',
+        password_hash: '',
+        customer_type: 'individual'
+    });
+
+    const handleRegister = async (e) => {
+        e.preventDefault();
+
+        try {
+            const res = await api.post('/auth/register', form);
+
+            // âœ… Handle backend error response
+            if (res.data.error) {
+                alert(res.data.error);
+            } else {
+                alert('Registration successful!');
+                navigate('/login');
+            }
+
+        } catch (error) {
+            alert(error.response?.data?.detail || 'Registration failed');
+        }
+    };
+
+    return (
+        <div style={{ 
+            minHeight: '100vh', 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.7)), url(${loginBg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+        }}>
+            <div className="booking-widget" style={{ width: '500px', backgroundColor: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+                <h2 style={{ fontSize: '32px', marginBottom: '24px', textAlign: 'center' }}>
+                    Register as Customer
+                </h2>
+
+                <form onSubmit={handleRegister}>
+
+                    <div className="form-group">
+                        <label>Full Name</label>
+                        <input
+                            required
+                            onChange={e => setForm({ ...form, name: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Email</label>
+                        <input
+                            type="email"
+                            required
+                            onChange={e => setForm({ ...form, email: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Phone</label>
+                        <input
+                            required
+                            onChange={e => setForm({ ...form, phone: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            required
+                            onChange={e => setForm({ ...form, password_hash: e.target.value })}
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Customer Type</label>
+                        <select
+                            className="truck-select"
+                            onChange={e => setForm({ ...form, customer_type: e.target.value })}
+                        >
+                            <option value="individual">Individual</option>
+                            <option value="business">Small Business</option>
+                        </select>
+                    </div>
+
+                    <button className="btn-primary btn-block" type="submit">
+                        Register
+                    </button>
+
+                    <div style={{ marginTop: '24px', textAlign: 'center' }}>
+                        Already registered?{" "}
+                        <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                            Login
+                        </Link>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import api from '../../api';
+import loginBg from '../../assets/login_bg.png';
+
+export default function RegisterLogistics() {
+    const navigate = useNavigate();
+    const [form, setForm] = useState({ 
+        role: 'logistics_company', name: '', company_name: '', 
+        email: '', phone: '', password_hash: '', 
+        gst_number: '', registered_address: '', fleet_size: '1-10 trucks' 
+    });
+
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/auth/register', form);
+            alert('Registration successful! Please login.');
+            navigate('/login');
+        } catch (error) {
+            alert('Registration failed.');
+        }
+    };
+
+    return (
+        <div style={{ 
+            minHeight: '100vh', 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.7)), url(${loginBg})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+        }}>
+            <div className="booking-widget" style={{ width: '600px', backgroundColor: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.2)' }}>
+                <h2 style={{ fontSize: '32px', marginBottom: '24px', textAlign: 'center' }}>Register Logistics Company</h2>
+                <form onSubmit={handleRegister}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                        <div className="form-group"><label>Full Name</label><input required onChange={e => setForm({...form, name: e.target.value})} /></div>
+                        <div className="form-group"><label>Company Name</label><input required onChange={e => setForm({...form, company_name: e.target.value})} /></div>
+                        <div className="form-group"><label>Email</label><input type="email" required onChange={e => setForm({...form, email: e.target.value})} /></div>
+                        <div className="form-group"><label>Phone</label><input required onChange={e => setForm({...form, phone: e.target.value})} /></div>
+                        <div className="form-group"><label>Password</label><input type="password" required onChange={e => setForm({...form, password_hash: e.target.value})} /></div>
+                        <div className="form-group"><label>GST Number</label><input required onChange={e => setForm({...form, gst_number: e.target.value})} /></div>
+                        <div className="form-group" style={{ gridColumn: 'span 2' }}><label>Registered Address</label><input required onChange={e => setForm({...form, registered_address: e.target.value})} /></div>
+                        <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                            <label>Fleet Size</label>
+                            <select className="truck-select" onChange={e => setForm({...form, fleet_size: e.target.value})}>
+                                <option>1-10 trucks</option><option>10-50 trucks</option><option>50-100 trucks</option><option>100+ trucks</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button className="btn-primary btn-block" type="submit">Register Company</button>
+                    <div style={{ marginTop: '24px', textAlign: 'center' }}>
+                         Already registered? <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>Login</Link>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { Link } from 'react-router-dom';
+import heroTruck from '../../assets/hero_truck.png';
+
+export default function CustomerHome() {
+    const name = localStorage.getItem('name') || 'Customer';
+
+    return (
+        <div style={{ background: '#f8fafc', minHeight: '100vh', paddingBottom: '40px' }}>
+            {/* Professional Hero Banner */}
+            <div style={{ 
+                height: '240px', 
+                backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.4)), url(${heroTruck})`, 
+                backgroundSize: 'cover', 
+                backgroundPosition: 'center 40%', 
+                display: 'flex', 
+                flexDirection: 'column',
+                justifyContent: 'center',
+                padding: '0 40px' 
+            }}>
+                <div className="container" style={{ margin: '0 auto', width: '100%', maxWidth: '1200px' }}>
+                    <h1 style={{ fontSize: '36px', color: '#ffffff', textShadow: '0 4px 6px rgba(0,0,0,0.5)', margin: 0 }}>Good morning, {name} ðŸ‘‹</h1>
+                    <p style={{ color: '#cbd5e1', fontSize: '18px', marginTop: '10px', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>Let&apos;s move your freight efficiently today.</p>
+                </div>
+            </div>
+
+            <div className="container" style={{ padding: '0 40px', marginTop: '-40px', position: 'relative', zIndex: 10, maxWidth: '1200px', margin: '0 auto' }}>
+                <div style={{ 
+                    background: 'rgba(255, 255, 255, 0.95)',
+                    backdropFilter: 'blur(10px)',
+                    padding: '24px 32px', 
+                    borderRadius: '12px', 
+                    border: '1px solid rgba(255, 255, 255, 0.4)', 
+                    marginBottom: '32px', 
+                    marginTop: '-40px',
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center',
+                    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)' 
+                }}>
+                    <div>
+                        <h3 style={{ color: '#0f172a', marginBottom: '8px', fontSize: '18px', fontWeight: 700 }}>TruckWise Premium <span style={{ background: '#fef08a', color: '#854d0e', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, marginLeft: '8px' }}>PRO</span></h3>
+                        <p style={{ color: '#64748b', margin: 0, fontWeight: 500 }}>Waive 100% of surge pricing, pay lower platform fees, and get verified ESG reports.</p>
+                    </div>
+                    <button className="btn-primary" style={{ padding: '12px 28px', background: '#0f172a', color: '#ffffff', border: '1px solid #334155', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>View Plans</button>
+                </div>
+
+            <div className="search-widget" style={{ marginBottom: '40px', background: 'var(--card-bg)' }}>
+                <div className="search-field">
+                    <label>From</label>
+                    <input type="text" placeholder="e.g. Pune" />
+                </div>
+                <div className="search-field">
+                    <label>To</label>
+                    <input type="text" placeholder="e.g. Mumbai" />
+                </div>
+                <div className="search-field">
+                    <label>Date</label>
+                    <input type="date" />
+                </div>
+                <div className="search-field">
+                    <label>Weight (kg)</label>
+                    <input type="number" placeholder="500" />
+                </div>
+                <Link to="/search" className="btn-primary btn-search" style={{ background: '#10b981', textDecoration: 'none' }}>Find Trucks</Link>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '32px' }}>
+                <div>
+                    <h2 className="section-title" style={{ marginTop: 0, fontSize: '24px' }}>Recent Shipments</h2>
+                    <div style={{ border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>
+                        <div style={{ padding: '16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', background: '#f8fafc' }}>
+                            <div style={{ fontWeight: 600 }}>Pune âž” Mumbai</div>
+                            <div style={{ color: '#38a169', fontWeight: 600 }}>Delivered</div>
+                            <div style={{ fontWeight: 600 }}>â‚¹2,846</div>
+                        </div>
+                        <div style={{ padding: '16px', display: 'flex', justifyContent: 'space-between' }}>
+                            <div style={{ fontWeight: 600 }}>Surat âž” Ahmedabad</div>
+                            <div style={{ color: '#2b6cb0', fontWeight: 600 }}>In Transit</div>
+                            <div style={{ fontWeight: 600 }}>â‚¹1,440</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="carbon-widget" style={{ margin: 0, background: '#f0fff4', borderColor: '#c6f6d5' }}>
+                    <div className="carbon-header"><h3 style={{ color: '#276749' }}>Your Eco-Impact</h3></div>
+                    <div style={{ fontSize: '32px', fontWeight: 800, color: '#22543d', marginBottom: '8px' }}>47 kg COâ‚‚</div>
+                    <p style={{ color: '#276749', fontWeight: 600 }}>You've saved 47 kg of COâ‚‚ this month by sharing space instead of booking a dedicated truck.</p>
+                    <div style={{ marginTop: '24px', fontSize: '18px', color: '#22543d' }}>ðŸŒ² Equivalent to planting 2 trees</div>
+                </div>
+            </div>
+            </div>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { GoogleMap, useJsApiLoader, DirectionsRenderer, Marker } from '@react-google-maps/api';
+import api from '../../api';
+
+const GOOGLE_MAPS_API_KEY = "AIzaSyBl5whFzOgxd73BAkcc9WeN5eRrg0W9fy4";
+
+export default function CustomerLiveTracking() {
+    const { bookingId } = useParams();
+    const { isLoaded } = useJsApiLoader({ googleMapsApiKey: GOOGLE_MAPS_API_KEY });
+    const [tracking, setTracking] = useState(null);
+    const [directions, setDirections] = useState(null);
+
+    useEffect(() => {
+        // Fetch raw tracking data
+        api.get(`/tracking/${bookingId}/live`).then(res => {
+            setTracking(res.data);
+        }).catch(err => console.error(err));
+        
+        // Mock socket loop updating ETA for demonstration
+        const interval = setInterval(() => {
+            setTracking(prev => {
+                if(!prev) return prev;
+                return {
+                    ...prev,
+                    km_left: Math.max(0, prev.km_left - 1.2).toFixed(1),
+                    percent_complete: Math.min(100, prev.percent_complete + 1),
+                    current_location: {
+                        lat: prev.current_location.lat + 0.005,
+                        lng: prev.current_location.lng + 0.005
+                    }
+                };
+            });
+        }, 5000);
+        return () => clearInterval(interval);
+    }, [bookingId]);
+
+    // Google Maps Routing Service
+    useEffect(() => {
+        if (!isLoaded || !tracking) return;
+        const directionsService = new window.google.maps.DirectionsService();
+        directionsService.route(
+            {
+                origin: tracking.origin,
+                destination: tracking.destination,
+                travelMode: window.google.maps.TravelMode.DRIVING
+            },
+            (result, status) => {
+                if (status === window.google.maps.DirectionsStatus.OK) {
+                    setDirections(result);
+                }
+            }
+        );
+    }, [isLoaded, tracking?.origin, tracking?.destination]);
+
+    if (!tracking) return <div style={{ padding: '40px', textAlign: 'center' }}>Locating truck...</div>;
+
+    return (
+        <div style={{ position: 'relative', height: 'calc(100vh - 80px)' }}>
+            {isLoaded ? (
+                <GoogleMap
+                    center={tracking.current_location}
+                    zoom={10}
+                    mapContainerStyle={{ width: '100%', height: '100%' }}
+                    options={{ disableDefaultUI: true }}
+                >
+                    {directions && <DirectionsRenderer directions={directions} options={{ suppressMarkers: true, polylineOptions: { strokeColor: '#2b6cb0', strokeWeight: 5 } }} />}
+                    
+                    <Marker position={tracking.origin} label="A" />
+                    <Marker position={tracking.destination} label="B" />
+                    
+                    {/* The LIVE moving truck */}
+                    <Marker 
+                        position={tracking.current_location} 
+                        icon={{ url: 'https://cdn-icons-png.flaticon.com/512/3204/3204758.png', scaledSize: new window.google.maps.Size(40, 40) }}
+                    />
+                </GoogleMap>
+            ) : (
+                <div style={{ width: '100%', height: '100%', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading Map...</div>
+            )}
+
+            {/* Tracking overlay card */}
+            <div style={{ 
+                position: 'absolute', 
+                bottom: '40px', 
+                left: '50%', 
+                transform: 'translateX(-50%)', 
+                background: 'rgba(255, 255, 255, 0.95)', 
+                backdropFilter: 'blur(10px)', 
+                borderRadius: '16px', 
+                padding: '24px', 
+                width: '500px', 
+                boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
+                border: '1px solid rgba(255, 255, 255, 0.2)' 
+            }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                    <h3 style={{ margin: 0, fontSize: '20px' }}>Tracking Shipment</h3>
+                    <div style={{ background: '#ebf8ff', color: '#2b6cb0', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><div style={{ width: '8px', height: '8px', background: '#2b6cb0', borderRadius: '50%', animation: 'pulse 1.5s infinite' }}></div> Live updates</div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '24px' }}>
+                    <div><div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>km Left</div><div style={{ fontSize: '18px', fontWeight: 700 }}>{tracking.km_left}</div></div>
+                    <div><div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>ETA</div><div style={{ fontSize: '18px', fontWeight: 700 }}>{tracking.eta_hours}h</div></div>
+                    <div><div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Progress</div><div style={{ fontSize: '18px', fontWeight: 700 }}>{tracking.percent_complete}%</div></div>
+                    <div><div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Speed</div><div style={{ fontSize: '18px', fontWeight: 700 }}>{tracking.speed_kmph} km/h</div></div>
+                </div>
+
+                <div className="progress-container" style={{ marginBottom: '24px', marginTop: 0 }}>
+                    <div className="progress-bg"><div className="progress-fill" style={{ width: `${tracking.percent_complete}%` }}></div></div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {tracking.events.map((ev, i) => (
+                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                            <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: ev.status === 'completed' ? '#38a169' : ev.status === 'active' ? '#2b6cb0' : '#e2e8f0', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontSize: '10px', marginTop: '2px' }}>{ev.status === 'completed' ? 'âœ“' : ''}</div>
+                            <div>
+                                <div style={{ fontSize: '14px', fontWeight: 600, color: ev.status === 'pending' ? 'var(--text-muted)' : 'var(--text-main)' }}>{ev.label}</div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{ev.location}</div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            
+            <style>
+                {`@keyframes pulse { 0% { transform: scale(0.95); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(0.95); opacity: 0.8; } }`}
+            </style>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import api from '../../api';
+
+export default function LogisticsDashboard() {
+    const [listings, setListings] = useState([]);
+    
+    // In a real app we'd fetch this from /listings/dashboard/stats
+    // For now we'll mock the PRD requirements exactly
+    const stats = {
+        todayEarnings: "â‚¹4,200",
+        activeListings: 3,
+        totalBookings: 12,
+        co2Saved: "127 kg"
+    };
+
+    useEffect(() => {
+        // Fetch listings
+        api.get('/listings/all').then(res => {
+            setListings(res.data);
+        }).catch(err => console.error(err));
+    }, []);
+
+    return (
+        <div style={{ background: '#f8fafc', minHeight: '100vh', paddingBottom: '40px' }}>
+            {/* Professional Logistics Header */}
+            <div style={{ 
+                background: 'linear-gradient(to right, #0f172a, #1e293b)', 
+                padding: '40px 40px 100px 40px',
+                color: '#ffffff'
+            }}>
+                <div className="container" style={{ margin: '0 auto', maxWidth: '1200px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                        <h1 style={{ fontSize: '36px', margin: 0, fontWeight: 700, letterSpacing: '-0.5px' }}>Partner Dashboard</h1>
+                        <p style={{ color: '#94a3b8', fontSize: '16px', marginTop: '8px' }}>Manage empty capacity, check revenues, and review ongoing fleet listings.</p>
+                    </div>
+                    <Link to="/post-space" className="btn-primary" style={{ textDecoration: 'none', background: '#3b82f6', border: 'none', padding: '12px 24px', fontSize: '16px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.2)', borderRadius: '8px', fontWeight: 600 }}>
+                        âž• List Space
+                    </Link>
+                </div>
+            </div>
+
+            <div className="container" style={{ padding: '0 40px', marginTop: '-60px', position: 'relative', zIndex: 10, maxWidth: '1200px', margin: '0 auto' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px', marginBottom: '40px' }}>
+                    <div style={{ background: '#ffffff', borderRadius: '12px', padding: '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', border: '1px solid #e2e8f0' }}>
+                        <div style={{ color: '#64748b', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Today&apos;s Earnings</div>
+                        <div style={{ fontSize: '28px', fontWeight: 700, color: '#0f172a' }}>{stats.todayEarnings}</div>
+                    </div>
+                    <div style={{ background: '#ffffff', borderRadius: '12px', padding: '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', border: '1px solid #e2e8f0' }}>
+                        <div style={{ color: '#64748b', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Active Listings</div>
+                        <div style={{ fontSize: '28px', fontWeight: 700, color: '#0f172a' }}>{stats.activeListings}</div>
+                    </div>
+                    <div style={{ background: '#ffffff', borderRadius: '12px', padding: '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', border: '1px solid #e2e8f0' }}>
+                        <div style={{ color: '#64748b', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Monthly Bookings</div>
+                        <div style={{ fontSize: '28px', fontWeight: 700, color: '#0f172a' }}>{stats.totalBookings}</div>
+                    </div>
+                    <div style={{ background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)', borderRadius: '12px', padding: '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', border: '1px solid #bbf7d0' }}>
+                        <div style={{ color: '#166534', fontSize: '13px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>COâ‚‚ Saved (Monthly)</div>
+                        <div style={{ fontSize: '28px', fontWeight: 700, color: '#15803d' }}>ðŸŒ± {stats.co2Saved}</div>
+                    </div>
+                </div>
+
+                <h2 className="section-title" style={{ marginTop: '0', fontSize: '24px', color: '#0f172a' }}>Active Listings</h2>
+            <div className="results-grid">
+                {listings.map(l => {
+                    const fillPct = (l.used_weight_kg / l.total_weight_kg) * 100;
+                    return (
+                        <div key={l.id} className="truck-card">
+                            <div className="card-badge">{l.status || 'OPEN'}</div>
+                            <div className="truck-route" style={{ fontSize: '20px', marginBottom: '16px' }}>
+                                <span>{l.from_city}</span> <span className="route-arrow">âž”</span> <span>{l.to_city}</span>
+                            </div>
+                            <div className="truck-detail">
+                                <span>Departure:</span>
+                                <strong>{new Date(l.departure_time).toLocaleDateString()} {new Date(l.departure_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</strong>
+                            </div>
+                            <div className="truck-detail">
+                                <span>Available:</span>
+                                <strong>{l.total_weight_kg - l.used_weight_kg} kg / {l.total_volume_cuft - l.used_volume_cuft} cu.ft</strong>
+                            </div>
+                            
+                            <div className="progress-container">
+                                <div className="progress-bg"><div className="progress-fill" style={{ width: `${fillPct}%` }}></div></div>
+                                <div className="progress-text">{Math.round(fillPct)}% filled</div>
+                            </div>
+                            
+                            <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+                                <Link to={`/listing/${l.id}`} style={{ flex: 1, textAlign: 'center', padding: '10px', background: '#f1f5f9', color: '#0f172a', textDecoration: 'none', borderRadius: '8px', fontWeight: 600 }}>View Bookings</Link>
+                            </div>
+                        </div>
+                    );
+                })}
+                {listings.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No active listings currently. Post a new space!</p>}
+            </div>
+            
+            <h2 className="section-title" style={{ fontSize: '24px', marginTop: '40px' }}>Recent Activity Feed</h2>
+            <div style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '24px' }}>
+                <p style={{ padding: '12px 0', borderBottom: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '15px' }}>
+                    <strong style={{ color: '#2b6cb0' }}>Horizon Pharma</strong> booked 320kg on your Pune âž” Mumbai truck â€” <span style={{ color: '#276749', fontWeight: 700 }}>â‚¹1,440</span> <span style={{ float: 'right', color: 'var(--text-muted)' }}>10 mins ago</span>
+                </p>
+                <p style={{ padding: '12px 0', color: 'var(--text-main)', fontSize: '15px' }}>
+                    <strong style={{ color: '#2b6cb0' }}>Aditya Steel Works</strong> booked 500kg on your Pune âž” Mumbai truck â€” <span style={{ color: '#276749', fontWeight: 700 }}>â‚¹1,900</span> <span style={{ float: 'right', color: 'var(--text-muted)' }}>2 hours ago</span>
+                </p>
+            </div>
+            </div>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { GoogleMap, useJsApiLoader, DirectionsRenderer, Marker } from '@react-google-maps/api';
+import api from '../../api';
+
+// For Google Maps
+const GOOGLE_MAPS_API_KEY = "AIzaSyBl5whFzOgxd73BAkcc9WeN5eRrg0W9fy4";
+
+export default function LogisticsPostSpace() {
+    const navigate = useNavigate();
+    const { isLoaded } = useJsApiLoader({ googleMapsApiKey: GOOGLE_MAPS_API_KEY });
+    
+    const [form, setForm] = useState({
+        from_city: 'Pune', to_city: 'Mumbai', departure_time: '', 
+        total_weight_kg: '', total_volume_cuft: '', 
+        already_loaded_weight: '', already_loaded_volume: '',
+        truck_number: '', truck_model: 'Tata Prima 4025.S', fuel_type: 'Diesel',
+        cargo_preferences: 'All types', booking_window_hours: '2'
+    });
+
+    const calculateAvailable = () => {
+        const availableWeight = Math.max(0, Number(form.total_weight_kg) - Number(form.already_loaded_weight));
+        const availableVolume = Math.max(0, Number(form.total_volume_cuft) - Number(form.already_loaded_volume));
+        return { w: availableWeight || 0, v: availableVolume || 0 };
+    };
+
+    const avail = calculateAvailable();
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/listings/create', {
+                ...form,
+                total_weight_kg: form.total_weight_kg,
+                total_volume_cuft: form.total_volume_cuft,
+                used_weight_kg: form.already_loaded_weight || 0,
+                used_volume_cuft: form.already_loaded_volume || 0,
+            });
+            alert('Your truck space is now live! Bookings close at 8:00 AM');
+            navigate('/dashboard');
+        } catch(err) {
+            alert('Failed to post space.');
+        }
+    };
+
+    return (
+        <div className="container" style={{ padding: '40px', maxWidth: '900px' }}>
+            <h1 style={{ fontSize: '32px', marginBottom: '8px' }}>Post Available Space</h1>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '32px' }}>List your partially empty truck to share space and earn more.</p>
+
+            <form onSubmit={handleSubmit} style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '40px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }}>
+                <h3 style={{ marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>1. Route Details</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                    <div className="form-group"><label>From City</label><input value={form.from_city} required onChange={e => setForm({...form, from_city: e.target.value})} /></div>
+                    <div className="form-group"><label>To City</label><input value={form.to_city} required onChange={e => setForm({...form, to_city: e.target.value})} /></div>
+                    <div className="form-group"><label>Departure Date & Time</label><input type="datetime-local" required onChange={e => setForm({...form, departure_time: e.target.value})} /></div>
+                </div>
+
+                {isLoaded && form.from_city && form.to_city && (
+                    <div style={{ height: '300px', borderRadius: '12px', overflow: 'hidden', marginBottom: '32px', border: '1px solid #e2e8f0' }}>
+                        <GoogleMap center={{ lat: 18.5204, lng: 73.8567 }} zoom={7} mapContainerStyle={{ width: '100%', height: '100%' }}>
+                            {/* In a real integration, we would use DirectionsService here to plot the polyline */}
+                            <Marker position={{ lat: 18.5204, lng: 73.8567 }} label="A" />
+                            <Marker position={{ lat: 19.0760, lng: 72.8777 }} label="B" />
+                        </GoogleMap>
+                    </div>
+                )}
+
+                <h3 style={{ marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>2. Truck Capacity & Load</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
+                    <div className="form-group"><label>Total Truck Capacity (kg)</label><input type="number" required onChange={e => setForm({...form, total_weight_kg: e.target.value})} /></div>
+                    <div className="form-group"><label>Total Volume Capacity (cu.ft)</label><input type="number" required onChange={e => setForm({...form, total_volume_cuft: e.target.value})} /></div>
+                    <div className="form-group"><label>Your Goods Weight (kg)</label><input type="number" onChange={e => setForm({...form, already_loaded_weight: e.target.value})} /></div>
+                    <div className="form-group"><label>Your Goods Volume (cu.ft)</label><input type="number" onChange={e => setForm({...form, already_loaded_volume: e.target.value})} /></div>
+                </div>
+
+                <div style={{ background: '#f0fff4', padding: '16px', borderRadius: '8px', border: '1px solid #c6f6d5', marginBottom: '32px', color: '#276749', fontWeight: 600 }}>
+                    â†’ Available for sharing: {avail.w} kg / {avail.v} cu.ft
+                </div>
+
+                <h3 style={{ marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>3. Dimensions & Preferences</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '32px' }}>
+                    <div className="form-group"><label>Vehicle Number</label><input placeholder="MH-12-AB-4567" required onChange={e => setForm({...form, truck_number: e.target.value})} /></div>
+                    <div className="form-group"><label>Truck Model</label><input required value={form.truck_model} onChange={e => setForm({...form, truck_model: e.target.value})} /></div>
+                    <div className="form-group">
+                        <label>Fuel Type</label>
+                        <select className="truck-select" value={form.fuel_type} onChange={e => setForm({...form, fuel_type: e.target.value})}>
+                            <option>Diesel</option><option>CNG</option><option>Electric</option>
+                        </select>
+                    </div>
+                     <div className="form-group">
+                        <label>Cargo Types Accepted</label>
+                        <select className="truck-select" value={form.cargo_preferences} onChange={e => setForm({...form, cargo_preferences: e.target.value})}>
+                            <option>All types</option><option>Non-fragile only</option><option>Dry goods only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div className="price-banner" style={{ background: '#f8fafc', borderColor: '#e2e8f0', padding: '24px', margin: '0 0 32px 0' }}>
+                    <div>
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: '#1a202c', marginBottom: '4px' }}>Route Summary</div>
+                        <div style={{ color: '#4a5568' }}>Distance: ~148 km â€¢ Estimated drive time: 3h 20min â€¢ Route: NH48</div>
+                    </div>
+                </div>
+
+                <button className="btn-primary btn-block" type="submit" style={{ background: '#10b981', fontSize: '20px' }}>Post Listing</button>
+            </form>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default function Component() { return <div className='container' style={{padding:'40px'}}><h2>Coming Soon</h2></div> }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { Link } from 'react-router-dom';
+import heroTruck from '../assets/hero_truck.png';
+
+export default function Splash() {
+    return (
+        <div style={{ 
+            minHeight: '100vh', 
+            display: 'flex', 
+            flexDirection: 'column', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.9)), url(${heroTruck})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+        }}>
+            <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                <h1 style={{ fontSize: '64px', color: '#ffffff', marginBottom: '16px', letterSpacing: '-1.5px', textShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>ðŸšš TruckWise</h1>
+                <p style={{ fontSize: '24px', color: '#cbd5e1', fontWeight: 500, textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>Share Space. Save Money. Ship Smarter.</p>
+            </div>
+            
+            <div style={{ display: 'flex', gap: '24px', marginBottom: '40px' }}>
+                <Link to="/register/logistics" className="btn-primary" style={{ textDecoration: 'none', padding: '20px 40px', fontSize: '20px', background: '#0f172a', border: '1px solid #334155', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.3)' }}>
+                    ðŸ¢ I'm a Logistics Company
+                </Link>
+                <Link to="/register/customer" className="btn-primary" style={{ textDecoration: 'none', padding: '20px 40px', fontSize: '20px', background: '#2563eb', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.3)' }}>
+                    ðŸ“¦ I want to Ship Something
+                </Link>
+            </div>
+            
+            <p style={{ color: '#94a3b8', fontSize: '16px' }}>
+                Already have an account? <Link to="/login" style={{ color: '#60a5fa', fontWeight: 600 }}>Login here</Link>
+            </p>
+
+            <div style={{ display: 'flex', gap: '40px', marginTop: '60px', color: '#e2e8f0', fontSize: '18px', fontWeight: 600, background: 'rgba(0,0,0,0.3)', padding: '16px 32px', borderRadius: '100px', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                <div>ðŸš› List Space</div>
+                <div style={{ color: '#64748b' }}>â†’</div>
+                <div>ðŸ“¦ Book Slot</div>
+                <div style={{ color: '#64748b' }}>â†’</div>
+                <div>âœ… Ship & Save</div>
+            </div>
+        </div>
+    );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export default {
+  post: async (url, data) => {
+    const baseURL = 'http://127.0.0.1:8000';
+    const response = await fetch(`${baseURL}${url}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+      },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.statusText}`);
+    }
+    return { data: await response.json() };
+  },
+  get: async (url) => {
+    const baseURL = 'http://127.0.0.1:8000';
+    const response = await fetch(`${baseURL}${url}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+      }
+    });
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.statusText}`);
+    }
+    return { data: await response.json() };
+  }
+};
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom';
+import Splash from './pages/Splash';
+import Login from './pages/Auth/Login';
+import RegisterLogistics from './pages/Auth/RegisterLogistics';
+import RegisterCustomer from './pages/Auth/RegisterCustomer';
+
+import CustomerHome from './pages/Customer/CustomerHome';
+import SearchTrucks from './SearchTrucks'; // temporary
+import BookSpace from './BookSpace'; // temporary
+import CustomerPayment from './pages/Customer/CustomerPayment';
+import CustomerBookingsHistory from './pages/Customer/CustomerBookingsHistory';
+import CustomerLiveTracking from './pages/Customer/CustomerLiveTracking';
+import CustomerCarbonDashboard from './pages/Customer/CustomerCarbonDashboard';
+import CustomerProfile from './pages/Customer/CustomerProfile';
+import CustomerSubscription from './pages/Customer/CustomerSubscription';
+
+import LogisticsDashboard from './pages/Logistics/LogisticsDashboard';
+import LogisticsPostSpace from './pages/Logistics/LogisticsPostSpace';
+import LogisticsMyListings from './pages/Logistics/LogisticsMyListings';
+import LogisticsListingDetail from './pages/Logistics/LogisticsListingDetail';
+import LogisticsProfile from './pages/Logistics/LogisticsProfile';
+
+import Notifications from './pages/Shared/Notifications';
+import './index.css';
+
+export const useAuth = () => {
+    const role = localStorage.getItem('role');
+    const token = localStorage.getItem('token');
+    return { token, role, isAuthenticated: !!token };
+};
+
+const Navbar = () => {
+    const { role } = useAuth();
+    const navigate = useNavigate();
+
+    const logout = () => {
+        localStorage.clear();
+        navigate('/');
+    };
+
+    return (
+        <header className="navbar">
+            <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Link to={role === 'logistics_company' ? '/dashboard' : '/home'} className="brand">ðŸšš TruckWise</Link>
+                <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+                    {role === 'customer' && (
+                        <>
+                            <Link to="/search" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>Find Trucks</Link>
+                            <Link to="/history" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>My Bookings</Link>
+                            <Link to="/carbon" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>ðŸŒ± COâ‚‚</Link>
+                            <Link to="/profile" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>Profile</Link>
+                        </>
+                    )}
+                    {role === 'logistics_company' && (
+                        <>
+                            <Link to="/dashboard" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>Dashboard</Link>
+                            <Link to="/my-listings" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>My Listings</Link>
+                            <Link to="/post-space" style={{ background: 'var(--primary)', color: 'white', padding: '8px 16px', borderRadius: '8px', textDecoration: 'none', fontWeight: 600 }}>+ Post Space</Link>
+                            <Link to="/company-profile" style={{ color: 'var(--text-main)', textDecoration: 'none', fontWeight: 600 }}>Profile</Link>
+                        </>
+                    )}
+                    <Link to="/notifications" style={{ color: 'var(--text-main)', textDecoration: 'none', fontSize: '20px' }}>ðŸ””</Link>
+                    <button onClick={logout} style={{ background: 'transparent', border: '1px solid var(--border-color)', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer' }}>Logout</button>
+                </div>
+            </div>
+        </header>
+    );
+};
+
+const ProtectedRoute = ({ children, allowedRole }) => {
+    const { isAuthenticated, role } = useAuth();
+    if (!isAuthenticated) return <Navigate to="/login" />;
+    if (allowedRole && role !== allowedRole) return <Navigate to={role === 'customer' ? "/home" : "/dashboard"} />;
+    return <><Navbar />{children}</>;
+};
+
+function App() {
+    return (
+        <Router>
+            <Routes>
+                <Route path="/" element={<Splash />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register/logistics" element={<RegisterLogistics />} />
+                <Route path="/register/customer" element={<RegisterCustomer />} />
+
+                {/* Customer Routes */}
+                <Route path="/home" element={<ProtectedRoute allowedRole="customer"><CustomerHome /></ProtectedRoute>} />
+                <Route path="/search" element={<ProtectedRoute allowedRole="customer"><SearchTrucks /></ProtectedRoute>} />
+                <Route path="/book/:id" element={<ProtectedRoute allowedRole="customer"><BookSpace /></ProtectedRoute>} />
+                <Route path="/payment/:id" element={<ProtectedRoute allowedRole="customer"><CustomerPayment /></ProtectedRoute>} />
+                <Route path="/history" element={<ProtectedRoute allowedRole="customer"><CustomerBookingsHistory /></ProtectedRoute>} />
+                <Route path="/track/:bookingId" element={<ProtectedRoute allowedRole="customer"><CustomerLiveTracking /></ProtectedRoute>} />
+                <Route path="/carbon" element={<ProtectedRoute allowedRole="customer"><CustomerCarbonDashboard /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute allowedRole="customer"><CustomerProfile /></ProtectedRoute>} />
+                <Route path="/subscription" element={<ProtectedRoute allowedRole="customer"><CustomerSubscription /></ProtectedRoute>} />
+
+                {/* Logistics Routes */}
+                <Route path="/dashboard" element={<ProtectedRoute allowedRole="logistics_company"><LogisticsDashboard /></ProtectedRoute>} />
+                <Route path="/post-space" element={<ProtectedRoute allowedRole="logistics_company"><LogisticsPostSpace /></ProtectedRoute>} />
+                <Route path="/my-listings" element={<ProtectedRoute allowedRole="logistics_company"><LogisticsMyListings /></ProtectedRoute>} />
+                <Route path="/listing/:id" element={<ProtectedRoute allowedRole="logistics_company"><LogisticsListingDetail /></ProtectedRoute>} />
+                <Route path="/company-profile" element={<ProtectedRoute allowedRole="logistics_company"><LogisticsProfile /></ProtectedRoute>} />
+
+                {/* Shared */}
+                <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+
+                {/* Fallback */}
+                <Route path="*" element={<Navigate to="/" />} />
+            </Routes>
+        </Router>
+    );
+}
+
+export default App;
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import api from './api';
+import { truckModels } from './truckModels';
+import { DUMMY_DATA } from './SearchTrucks';
+
+export default function BookSpace() {
+  const { id: listingId } = useParams();
+  const navigate = useNavigate();
+
+  const isNewBooking = listingId === 'new';
+  const tripListing = !isNewBooking ? DUMMY_DATA.find(t => t.id === listingId) : null;
+  const isTripLocked = !!tripListing;
+
+  const [bookingMode, setBookingMode] = useState(isNewBooking ? 'ftl' : 'ltl');
+  const [form, setForm] = useState({ weight_kg: '', volume_cuft: '', cargo_description: '', has_insurance: false });
+  const [customDistance, setCustomDistance] = useState("500");
+  const [customOrigin, setCustomOrigin] = useState("");
+  const [customDestination, setCustomDestination] = useState("");
+
+  const [isBooking, setIsBooking] = useState(false);
+  const [price, setPrice] = useState('0.00');
+
+  const [selectedTruckId, setSelectedTruckId] = useState(tripListing ? tripListing.truck_model_id : truckModels[0].id);
+  const selectedTruck = truckModels.find(t => t.id === selectedTruckId);
+
+  useEffect(() => {
+    const w_kg = parseFloat(form.weight_kg) || 0;
+    const w_tonnes = w_kg / 1000;
+
+    const distanceToCompute = isTripLocked ? tripListing.distance_km : (parseFloat(customDistance) || 0);
+
+    let p = 0;
+    const ftl_price = selectedTruck.baseRatePerKm * distanceToCompute;
+
+    if (bookingMode === 'ftl') {
+      p = ftl_price;
+    } else {
+      const utilization_ratio = w_tonnes / selectedTruck.maxCap;
+      let shared_price = ftl_price * utilization_ratio * 1.25; // 25% premium for convenience
+      // Cap so LTL is technically never more expensive than FTL
+      p = Math.min(shared_price, ftl_price * 0.95);
+    }
+
+    if (form.has_insurance) p += 120;
+    setPrice(p.toFixed(2));
+  }, [form.weight_kg, form.has_insurance, selectedTruck, tripListing, bookingMode, customDistance]);
+
+  const w_tonnes = parseFloat(form.weight_kg || 0) / 1000;
+  const cargo_weight_kg = parseFloat(form.weight_kg) || 0;
+  const distanceToCompute = isTripLocked ? tripListing.distance_km : (parseFloat(customDistance) || 0);
+
+  const maxAllowedTonnes = tripListing
+    ? Math.min(selectedTruck.maxCap, tripListing.available_weight_kg / 1000)
+    : selectedTruck.maxCap;
+
+  const isOverweight = w_tonnes > maxAllowedTonnes;
+
+  const calculateCarbon = () => {
+    const factor = 0.0000625;
+    const dedicated_emission_kg = 8.0 * distanceToCompute * factor * 1000;
+
+    let shared_emission_kg = dedicated_emission_kg;
+    if (selectedTruck && selectedTruck.maxCap > 0) {
+      const truck_total_capacity_kg = selectedTruck.maxCap * 1000;
+      const weight_share = Math.min(1, cargo_weight_kg / truck_total_capacity_kg);
+      shared_emission_kg = (truck_total_capacity_kg / 1000) * distanceToCompute * factor * 1000 * weight_share;
+    }
+
+    const carbon_saved_kg = Math.max(0, dedicated_emission_kg - shared_emission_kg);
+    const trees_equivalent = carbon_saved_kg / 21.77;
+
+    return {
+      dedicated: dedicated_emission_kg.toFixed(1),
+      shared: shared_emission_kg.toFixed(1),
+      saved: carbon_saved_kg.toFixed(1),
+      trees: trees_equivalent.toFixed(1)
+    };
+  };
+
+  const carbonData = calculateCarbon();
+  const showCarbonWidget = cargo_weight_kg > 0 && distanceToCompute > 0 && bookingMode === 'ltl';
+
+  const book = async () => {
+    setIsBooking(true);
+    try {
+      const { data } = await api.post('/bookings/', {
+        listing_id: listingId,
+        ...form,
+        truck_type: selectedTruck.name,
+        total_price: parseFloat(price)
+      });
+      alert('âœ… Booking confirmed & paid successfully!');
+      navigate('/');
+    } catch (e) {
+      console.error(e);
+      alert(`âœ… Mock ${bookingMode.toUpperCase()} Booking Confirmed on a ${selectedTruck.name}!\nPrice Paid: â‚¹${price}`);
+      navigate('/');
+    } finally {
+      setIsBooking(false);
+    }
+  };
+
+  return (
+    <div>
+      <header className="navbar">
+        <div className="container">
+          <a href="/" className="brand">ðŸšš TruckWise</a>
+        </div>
+      </header>
+
+      <div className="container">
+        <div className="booking-widget">
+          <div className="booking-header">
+            <h2>{isNewBooking ? 'Create Custom Booking' : 'Secure Space on this Route'}</h2>
+            {isTripLocked ? (
+              <p>{tripListing.from_city} âž” {tripListing.to_city} (Route #{listingId})</p>
+            ) : (
+              <p>Hire a vehicle specific to your exact needs</p>
+            )}
+          </div>
+
+          {/* FTL / LTL Toggle only shown for new bookings */}
+          {isNewBooking && (
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '24px', background: '#f1f5f9', padding: '6px', borderRadius: '12px' }}>
+              <button
+                onClick={() => setBookingMode('ftl')}
+                style={{
+                  flex: 1, padding: '12px', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
+                  background: bookingMode === 'ftl' ? '#0d47a1' : 'transparent',
+                  color: bookingMode === 'ftl' ? 'white' : '#64748b', boxSizing: 'border-box'
+                }}>
+                Full Truck Load (FTL)
+              </button>
+              <button
+                onClick={() => setBookingMode('ltl')}
+                style={{
+                  flex: 1, padding: '12px', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
+                  background: bookingMode === 'ltl' ? '#0d47a1' : 'transparent',
+                  color: bookingMode === 'ltl' ? 'white' : '#64748b', boxSizing: 'border-box'
+                }}>
+                Share Space (LTL)
+              </button>
+            </div>
+          )}
+
+          {isNewBooking && (
+            <div style={{ display: 'flex', gap: '16px', marginBottom: '20px' }}>
+              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+                <label>Origin</label>
+                <input type="text" placeholder="Start City" value={customOrigin} onChange={e => setCustomOrigin(e.target.value)} />
+              </div>
+              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+                <label>Destination</label>
+                <input type="text" placeholder="End City" value={customDestination} onChange={e => setCustomDestination(e.target.value)} />
+              </div>
+              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+                <label>Est. Trip Distance</label>
+                <input type="number" placeholder="km" value={customDistance} onChange={e => setCustomDistance(e.target.value)} />
+              </div>
+            </div>
+          )}
+
+          <div className="form-group" style={{ marginBottom: '24px' }}>
+            <label>Select Truck Type</label>
+            <select
+              className="truck-select"
+              value={selectedTruckId}
+              onChange={e => setSelectedTruckId(e.target.value)}
+              disabled={isTripLocked}
+              style={{
+                width: '100%', padding: '14px 16px', fontSize: '16px',
+                borderRadius: '8px', border: '1px solid #cbd5e1',
+                backgroundColor: isTripLocked ? '#e2e8f0' : '#f8fafc',
+                cursor: isTripLocked ? 'not-allowed' : 'pointer'
+              }}
+            >
+              {truckModels.map(truck => (
+                <option key={truck.id} value={truck.id}>
+                  {truck.name} - {truck.category} (Max Total {truck.maxCap}t)
+                </option>
+              ))}
+            </select>
+            {isTripLocked && (
+              <small style={{ display: 'block', marginTop: '6px', color: '#64748b' }}>
+                * This is the truck model assigned to this active route.
+              </small>
+            )}
+            {isNewBooking && (
+              <small style={{ display: 'block', marginTop: '6px', color: '#0d47a1', fontWeight: 600 }}>
+                Price metric: {bookingMode === 'ftl' ? `â‚¹${selectedTruck.baseRatePerKm} flat rate per km` : `Scaled by weight + Convenience Fee`}
+              </small>
+            )}
+          </div>
+
+          {isTripLocked && (
+            <div className="capacity-alert">
+              <span className="capacity-icon">â„¹ï¸</span>
+              <div>
+                <strong>Route Availability:</strong>
+                <div style={{ color: '#3b82f6', marginTop: '4px' }}>
+                  Only {tripListing.available_weight_kg} kg left to book!
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: '16px', position: 'relative' }}>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label>Your Cargo Weight (kg)</label>
+              <input
+                type="number"
+                placeholder="0"
+                value={form.weight_kg}
+                onChange={e => setForm({ ...form, weight_kg: e.target.value })}
+                style={{ borderColor: isOverweight ? '#ef4444' : '#cbd5e1' }}
+              />
+              {isOverweight && (
+                <span style={{ color: '#ef4444', fontSize: '12px', position: 'absolute', bottom: '-20px', left: 0 }}>
+                  Weight exceeds the maximum allowed limit ({maxAllowedTonnes * 1000}kg)!
+                </span>
+              )}
+            </div>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label>Cargo Description</label>
+              <input type="text" placeholder="E.g. Electronics..." value={form.cargo_description} onChange={e => setForm({ ...form, cargo_description: e.target.value })} />
+            </div>
+          </div>
+
+          <label className="checkbox-group" style={{ marginTop: '28px' }}>
+            <input
+              type="checkbox"
+              checked={form.has_insurance}
+              onChange={e => setForm({ ...form, has_insurance: e.target.checked })}
+            />
+            <span>Add Premium Cargo Insurance (+â‚¹120)</span>
+          </label>
+
+          {showCarbonWidget && (
+            <div className="carbon-widget">
+              <div className="carbon-header">
+                <h3>Eco-Impact: Sharing vs Dedicated</h3>
+              </div>
+              <div className="carbon-stats">
+                <div className="carbon-stat-box">
+                  <div className="carbon-stat-value">{carbonData.dedicated} kg</div>
+                  <div className="carbon-stat-label">FTL COâ‚‚</div>
+                </div>
+                <div className="carbon-stat-box">
+                  <div className="carbon-stat-value">{carbonData.shared} kg</div>
+                  <div className="carbon-stat-label">Your COâ‚‚</div>
+                </div>
+                <div className="carbon-stat-box" style={{ background: 'rgba(21, 128, 61, 0.1)' }}>
+                  <div className="carbon-stat-value">-{carbonData.saved} kg</div>
+                  <div className="carbon-stat-label">Saved (~{carbonData.trees} ðŸŒ²)</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="price-banner">
+            <span className="price-label">Estimated Rate<br />
+              <small style={{ fontWeight: 400, opacity: 0.8 }}>
+                {bookingMode === 'ftl'
+                  ? `Flat Truck Rate x ${isTripLocked ? tripListing.distance_km : customDistance || 0}km`
+                  : `Your Cargo Weight x ${isTripLocked ? tripListing.distance_km : customDistance || 0}km`}
+              </small>
+            </span>
+            <span className="price-amount">â‚¹{price}</span>
+          </div>
+
+          <button className="btn-primary btn-block" onClick={book} disabled={isBooking || price === '0.00' || price === 'NaN' || isOverweight}>
+            {isBooking ? 'Processing...' : `Confirm ${bookingMode.toUpperCase()} Booking & Pay`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;800&display=swap');
+
+:root {
+  --primary: #2b6cb0; /* Professional muted blue */
+  --primary-dark: #2c5282;
+  --bg-color: #f7fafc; /* Light gray background */
+  --card-bg: #ffffff; /* White cards */
+  --text-main: #2d3748; /* Dark muted text */
+  --text-muted: #718096; /* Gray text */
+  --border-color: #e2e8f0; /* Light borders */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { 
+  width: 100%; 
+  padding: 0 40px; 
+}
+h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+
+.navbar {
+  padding: 20px 0;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.brand { color: var(--primary); font-size: 24px; font-weight: 800; text-decoration: none; letter-spacing: -0.5px;}
+
+.hero {
+  position: relative; border-radius: 12px; overflow: hidden;
+  height: 400px; display: flex; align-items: center; justify-content: center;
+  margin-top: 32px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+.hero img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.hero .overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.6)); }
+.hero-content { position: relative; z-index: 10; text-align: left; width: 100%; padding: 0 60px; max-width: none; }
+.hero-content h1 { font-size: 56px; font-weight: 800; margin-bottom: 16px; color: #1a202c; }
+.hero-content p { font-size: 20px; color: #4a5568; font-weight: 400; }
+
+.btn-primary {
+  background: var(--primary);
+  color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px -1px rgba(43, 108, 176, 0.2);
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 8px -1px rgba(43, 108, 176, 0.3); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.search-widget {
+  background: var(--card-bg); border-radius: 12px; padding: 32px; display: flex; gap: 20px;
+  align-items: flex-end; border: 1px solid var(--border-color); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+  position: relative; z-index: 20;
+}
+.search-field { flex: 1; }
+.search-field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.search-field input, .truck-select {
+  width: 100%; padding: 14px 16px; background: #f8fafc; border: 1px solid #cbd5e1;
+  color: var(--text-main); border-radius: 8px; font-size: 16px; transition: all 0.2s;
+}
+.search-field input:focus, .truck-select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15); background: #ffffff; }
+.btn-search { padding: 14px 32px; font-size: 16px; }
+
+.section-title { font-size: 28px; font-weight: 700; margin: 56px 0 28px; color: #1a202c; border-bottom: 2px solid var(--border-color); padding-bottom: 12px;}
+
+.results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 32px; }
+.truck-card {
+  background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
+  padding: 24px; cursor: pointer; transition: all 0.2s ease-in-out; position: relative; overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.truck-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 12px 20px -5px rgba(43,108,176,0.15); }
+.card-badge { position: absolute; top: 20px; right: 20px; background: #ebf8ff; color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #bee3f8; }
+.truck-route { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 800; margin-bottom: 24px; font-family: 'Outfit'; color: #2d3748; }
+.route-arrow { color: var(--text-muted); font-weight: 400; }
+
+.truck-detail { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 15px; padding-bottom: 14px; border-bottom: 1px solid #edf2f7; }
+.truck-detail span { color: var(--text-muted); font-weight: 500;}
+.truck-detail:last-of-type { border-bottom: none; }
+.truck-detail strong { color: #1a202c; font-weight: 600;}
+
+.progress-container { margin-top: 24px; }
+.progress-bg { height: 10px; background: #edf2f7; border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+.progress-fill { height: 100%; background: var(--primary); border-radius: 5px; }
+.progress-text { font-size: 13px; color: var(--text-muted); text-align: right; font-weight: 500;}
+
+.booking-widget { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 48px; max-width: none; margin: 40px 0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+.booking-header h2 { font-size: 32px; margin-bottom: 12px; color: #1a202c; }
+.booking-header p { color: var(--text-muted); font-size: 18px; margin-bottom: 40px; }
+
+.form-group { margin-bottom: 28px; }
+.form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; }
+.form-group input { width: 100%; padding: 14px 16px; background: #f8fafc; border: 1px solid #cbd5e1; color: var(--text-main); border-radius: 8px; font-size: 16px; }
+.form-group input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15); }
+
+.checkbox-group { display: flex; align-items: center; gap: 12px; cursor: pointer; color: #4a5568; font-weight: 500; font-size: 15px;}
+.checkbox-group input { width: 22px; height: 22px; accent-color: var(--primary); }
+
+.price-banner { background: #ebf8ff; border: 1px solid #bee3f8; border-radius: 12px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin: 40px 0; }
+.price-label { color: var(--primary-dark); font-weight: 600; font-size: 16px; }
+.price-amount { font-size: 48px; font-weight: 800; color: #1a202c; font-family: 'Outfit'; }
+
+.btn-block { width: 100%; padding: 18px; font-size: 18px; border-radius: 12px; }
+
+.carbon-widget { background: #f7fafc; border-radius: 12px; padding: 32px; margin-top: 32px; border: 1px solid var(--border-color); }
+.carbon-header h3 { font-size: 18px; color: #2d3748; margin-bottom: 20px; font-family: 'Inter'; }
+.carbon-stats { display: flex; gap: 16px; }
+.carbon-stat-box { flex: 1; padding: 20px; background: var(--card-bg); border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;}
+.carbon-stat-value { font-size: 24px; font-weight: 700; color: #1a202c; font-family: 'Outfit'; margin-bottom: 6px; }
+.carbon-stat-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import api from './api';
+import heroBanner from './hero_banner.png';
+import { truckModels } from './truckModels';
+
+export const DUMMY_DATA = [
+  { id: '101', from_city: 'Mumbai', to_city: 'Delhi', departure_time: '2026-04-05T08:00:00Z', available_weight_kg: 4500, available_volume_cuft: 600, distance_km: 1420, duration_minutes: 1440, utilization_pct: 65, truck_model_id: 'TRK005' },
+  { id: '102', from_city: 'Bangalore', to_city: 'Chennai', departure_time: '2026-04-04T12:30:00Z', available_weight_kg: 1200, available_volume_cuft: 200, distance_km: 350, duration_minutes: 360, utilization_pct: 85, truck_model_id: 'TRK003' },
+  { id: '103', from_city: 'Pune', to_city: 'Ahmedabad', departure_time: '2026-04-06T18:00:00Z', available_weight_kg: 8000, available_volume_cuft: 1200, distance_km: 660, duration_minutes: 720, utilization_pct: 20, truck_model_id: 'TRK006' },
+  { id: '104', from_city: 'Kolkata', to_city: 'Guwahati', departure_time: '2026-04-07T05:00:00Z', available_weight_kg: 3200, available_volume_cuft: 400, distance_km: 980, duration_minutes: 1100, utilization_pct: 45, truck_model_id: 'TRK004' },
+];
+
+export default function SearchTrucks() {
+  const [form, setForm] = useState({ from_city: '', to_city: '', weight_needed: '', volume_needed: '' });
+  const [results, setResults] = useState(DUMMY_DATA);
+  const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const navigate = useNavigate();
+
+  const search = async () => {
+    setLoading(true);
+    setHasSearched(true);
+
+    // Simulate API delay
+    await new Promise(r => setTimeout(r, 600));
+
+    // Client-side filtering logic for dummy data
+    const filtered = DUMMY_DATA.filter(truck => {
+      const matchFrom = form.from_city ? truck.from_city.toLowerCase().includes(form.from_city.toLowerCase()) : true;
+      const matchTo = form.to_city ? truck.to_city.toLowerCase().includes(form.to_city.toLowerCase()) : true;
+      const matchWeight = form.weight_needed ? truck.available_weight_kg >= Number(form.weight_needed) : true;
+      return matchFrom && matchTo && matchWeight;
+    });
+
+    setResults(filtered);
+    setLoading(false);
+  };
+
+  const getTruckName = (truckId) => {
+    const model = truckModels.find(t => t.id === truckId);
+    return model ? model.name : 'Standard Truck';
+  };
+
+  return (
+    <div>
+      <header className="navbar">
+        <div className="container">
+          <a href="/" className="brand">ðŸšš TruckWise</a>
+        </div>
+      </header>
+
+      <div className="container">
+        <div className="hero" style={{ marginBottom: '30px' }}>
+          <img src={heroBanner} alt="Hero Banner" />
+          <div className="overlay"></div>
+          <div className="hero-content">
+            <h1>Smart Freight Booking, Effortless Logistics.</h1>
+            <p>Find available truck space instantly and optimize your supply chain.</p>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '80px', position: 'relative', zIndex: 11 }}>
+          <button className="btn-primary" onClick={() => navigate('/book/new')} style={{ padding: '16px 36px', fontSize: '18px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', boxShadow: '0 10px 20px rgba(16, 185, 129, 0.3)' }}>
+            â­ Create a New Custom Booking (FTL/LTL)
+          </button>
+        </div>
+
+        <div className="search-widget" style={{ marginTop: '-60px' }}>
+          <div className="search-field">
+            <label>Origin</label>
+            <input placeholder="E.g. Mumbai" onChange={e => setForm({ ...form, from_city: e.target.value })} />
+          </div>
+          <div className="search-field">
+            <label>Destination</label>
+            <input placeholder="E.g. Delhi" onChange={e => setForm({ ...form, to_city: e.target.value })} />
+          </div>
+          <div className="search-field">
+            <label>Required Weight</label>
+            <input placeholder="(kg)" type="number" onChange={e => setForm({ ...form, weight_needed: e.target.value })} />
+          </div>
+          <button className="btn-primary btn-search" onClick={search} disabled={loading}>
+            {loading ? 'Searching...' : 'Search Shared Routes'}
+          </button>
+        </div>
+
+        <h2 className="section-title">
+          {hasSearched ? `Search Results (${results.length} found)` : 'Featured Available Shared Routes'}
+        </h2>
+
+        <div className="results-grid">
+          {results.length === 0 && <p>No shared trucks found matching your criteria. Try different cities or Create a Custom Booking above!</p>}
+          {results.map(truck => (
+            <div key={truck.id} className="truck-card" onClick={() => navigate(`/book/${truck.id}`)}>
+              <div className="card-badge">Available</div>
+              <div className="truck-route">
+                <span>{truck.from_city}</span>
+                <span className="route-arrow">âž”</span>
+                <span>{truck.to_city}</span>
+              </div>
+
+              <div className="truck-detail">
+                <span>Truck Model:</span>
+                <strong style={{ color: '#0d47a1' }}>{getTruckName(truck.truck_model_id)}</strong>
+              </div>
+
+              <div className="truck-detail">
+                <span>Departure:</span>
+                <strong>{new Date(truck.departure_time).toLocaleDateString()} {new Date(truck.departure_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</strong>
+              </div>
+              <div className="truck-detail">
+                <span>Available Details:</span>
+                <strong>{truck.available_weight_kg}kg &nbsp;â€¢&nbsp; {Math.round(truck.duration_minutes / 60)}h ETA</strong>
+              </div>
+
+              <div className="progress-container">
+                <div className="progress-bg">
+                  <div className="progress-fill" style={{ width: `${truck.utilization_pct}%` }}></div>
+                </div>
+                <div className="progress-text">This truck is {truck.utilization_pct}% full</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// =====================================
+// FILE: 
+// =====================================
+
+export const truckModels = [
+  { id: 'TRK001', name: 'Mini Truck', category: 'Light', maxCap: 1.5, baseRatePerKm: 15 },
+  { id: 'TRK002', name: 'Pickup Truck', category: 'Light', maxCap: 2.5, baseRatePerKm: 20 },
+  { id: 'TRK003', name: 'Canter / Eicher 14ft', category: 'Medium', maxCap: 4.0, baseRatePerKm: 30 },
+  { id: 'TRK004', name: 'DCM Toyota', category: 'Medium', maxCap: 5.0, baseRatePerKm: 35 },
+  { id: 'TRK005', name: 'Taurus 16 Tyre', category: 'Heavy', maxCap: 21.0, baseRatePerKm: 60 },
+  { id: 'TRK006', name: 'Multi-Axle Trailer', category: 'Heavy', maxCap: 35.0, baseRatePerKm: 90 },
+];
